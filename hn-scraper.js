@@ -1,14 +1,24 @@
 import { chromium } from 'playwright';
+import { program } from 'commander';
 import fs from 'fs/promises';
 
 import { SEARCH_TOKEN } from './config.js';
 
+program
+  .option('-s, --search <tokens...>', 'search token', [SEARCH_TOKEN])
+  .option('--delay <ms>', 'delay between requests in milliseconds', parseInt, 0)
+  .option('-d, --debug', 'run in debug mode (show browser)')
+  .parse();
+
+const options = program.opts();
+
 async function scrapeHackerNews() {
   // Launch browser
-  const browser = await chromium.launch({ headless: false });
+  const browser = await chromium.launch({ headless: options.debug ? false : true });
   const context = await browser.newContext();
   const page = await context.newPage();
-  const token_escaped= SEARCH_TOKEN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // Escape special regex chars
+  const search = options.search.join(' ');
+  const token_escaped= search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // Escape special regex chars
   const token_regex = new RegExp(`[\\b\\s,|\\[\\]()!{}/\\.\\\"']${token_escaped}(?![\\+\\-])[\\b\\s,|\\[\\]()!{}/\\.\\\"']`, 'i');
 
   try {
@@ -17,7 +27,7 @@ async function scrapeHackerNews() {
       waitUntil: 'networkidle' 
     });
 
-    console.log(`Extracting titles containing the token: ${SEARCH_TOKEN}...`);
+    console.log(`Extracting titles containing the token: ${search}`);
     // Extract all story titles and their discussion links
     const titles = await page.$$eval('.athing', (elements, token_regex) => 
       elements.map(el => {
@@ -47,7 +57,7 @@ async function scrapeHackerNews() {
     const output = {
       scrapedAt: new Date().toISOString(),
       totalTitles: titles.length,
-      programmingLanguage: SEARCH_TOKEN,
+      searchToken: search,
       titles: titles
     };
 
@@ -75,10 +85,17 @@ async function scrapeHackerNews() {
 }
 
 function navigatePages(context) {
-  let i = 5000;
-  return async (title) => {
+  return async (title, index) => {
     const page = await context.newPage();
     try {
+      // Throttle requests if delay is set
+      if (options.delay > 0) {
+        if (index + 1 > 1) {
+          await page.waitForTimeout(options.delay * (index + 1));
+        } else {
+		  await page.waitForTimeout(options.delay);
+		}
+      }
       console.log(`Navigating to discussion for: ${title.title}`);
       await page.goto(title.discussionUrl, { waitUntil: 'networkidle' });
 
@@ -98,8 +115,6 @@ function navigatePages(context) {
     } catch (error) {
       console.error(`Error navigating to discussion for ${title.title}:`, error);
     } finally {
-      await page.waitForTimeout(i); // Wait a bit before closing
-      i += 7000;
       await page.close();
     }
   }

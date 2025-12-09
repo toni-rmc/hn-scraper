@@ -1,7 +1,7 @@
 {
   "name": "hn-scraper",
   "version": "1.0.0",
-  "description": "",
+  "description": "A scraper for Hacker News that gets user filtered titles and comment threads for each title.",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -11,6 +11,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "commander": "^14.0.2",
     "playwright": "^1.57.0"
   }
 }
