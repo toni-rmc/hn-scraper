@@ -1,0 +1,4 @@
+node_modules/
+hackernews-titles.json
+*.log
+.DS_Store
