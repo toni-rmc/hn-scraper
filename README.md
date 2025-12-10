@@ -47,7 +47,7 @@ The scraper will find posts where your search token appears as a complete word (
 Run the scraper:
 
 ```bash
-node scraper.js
+node hn-scraper.js
 ```
 
 The scraper will:
