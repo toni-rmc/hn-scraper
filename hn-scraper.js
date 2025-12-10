@@ -5,7 +5,7 @@ import fs from 'fs/promises';
 import { SEARCH_TOKEN } from './config.js';
 
 program
-  .option('-s, --search <tokens...>', 'search token', [SEARCH_TOKEN])
+  .option('-s, --search <tokens...>', 'search token', SEARCH_TOKEN.trim().split(/\s+/))
   .option('--delay <ms>', 'delay between requests in milliseconds', parseInt, 0)
   .option('-d, --debug', 'run in debug mode (show browser)')
   .parse();

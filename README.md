@@ -1,12 +1,12 @@
 # HN Scraper
 
-A Playwright-based web scraper for Hacker News that filters posts by keyword and extracts comments with usernames from discussion threads.
+A web scraper made with Playwright for Hacker News that filters posts by keyword and extracts comments with usernames from discussion threads.
 
 ## Features
 
-- 🔍 Filters Hacker News posts by custom search token (case-insensitive, whole word matching)
+- 🔍 Filters Hacker News posts by custom search token or tokens (case-insensitive, whole word matching)
 - 📝 Extracts post titles, URLs, and discussion links
-- 💬 Scrapes all comments and usernames from each discussion thread
+- 💬 Scrapes all comments and usernames from each filtered discussion thread
 - 📊 Exports data to JSON format with hierarchical structure
 - ⚡ Configurable and easy to customize
 
@@ -34,7 +34,7 @@ npx playwright install
 
 ## Configuration
 
-Edit `config.js` to set your search token:
+Edit `config.js` to set your default search token:
 
 ```javascript
 export const SEARCH_TOKEN = 'rust';  // Change to your desired keyword
@@ -47,18 +47,12 @@ The scraper will find posts where your search token appears as a complete word (
 Run the scraper:
 
 ```bash
-npm start
-```
-
-Or directly:
-
-```bash
 node scraper.js
 ```
 
 The scraper will:
 1. Navigate to Hacker News front page
-2. Filter posts containing your search token
+2. Filter posts and extract titles containing your search token
 3. Visit each matching post's discussion page
 4. Extract all comments and usernames
 5. Save results to `hackernews-titles.json`
@@ -93,66 +87,65 @@ The scraper generates a JSON file with the following structure:
 }
 ```
 
-## Customization
+## Usage
 
-### Change Headless Mode
+### Basic Usage
 
-To see the browser in action while scraping, edit `scraper.js`:
-
-```javascript
-const browser = await chromium.launch({ headless: false });
+Run the scraper with default settings from `config.js`:
+```bash
+node hn-scraper.js
 ```
 
-### Adjust Timeout
+### Command Line Options
 
-Modify the timeout for slow-loading pages:
-
-```javascript
-await newPage.goto(item.discussionUrl, { 
-  waitUntil: 'networkidle',
-  timeout: 60000  // 60 seconds
-});
+The scraper supports several command-line options for customization:
+```bash
+node hn-scraper.js [options]
 ```
 
-### Filter Logic
+**Available Options:**
 
-The current implementation uses whole-word matching with regex. To change to simple substring matching, modify the filter in `scraper.js`:
+| Option | Alias | Description | Default | Example |
+|--------|-------|-------------|---------|---------|
+| `--search <tokens...>` | `-s` | Search tokens to filter posts (supports multiple) | From config.js | `-s small hash table` |
+| `--delay <ms>` | | Delay between requests in milliseconds | `0` | `--delay 2000` |
+| `--debug` | `-d` | Show browser window (non-headless mode) | `false` | `-d` |
+| `-h` | | Show help message |  | `-h` |
 
-```javascript
-.filter(item => item.title.toLowerCase().includes(language.toLowerCase()))
+### Examples
+
+**Search for single keyword:**
+```bash
+node hn-scraper.js -s rust
 ```
 
-## Project Structure
-
-```
-hn-scraper/
-├── scraper.js           # Main scraper script
-├── config.js            # Configuration file
-├── package.json         # Project dependencies
-├── README.md            # This file
-└── hackernews-titles.json  # Output file (generated)
+**Search for multiple keywords in exact order:**
+```bash
+node hn-scraper.js -s modern data client
+node hn-scraper.js --search Go vs C++
 ```
 
-## Troubleshooting
+**Add delay between requests (2 seconds):**
+```bash
+node hn-scraper.js -s rust --delay 2000
+```
 
-**Error: "Cannot find module 'playwright'"**
-- Run `npm install` to install dependencies
+**Run in debug mode (see browser):**
+```bash
+node hn-scraper.js -s javascript -d
+node hn-scraper.js -s python --debug
+```
 
-**Timeout errors**
-- Increase the timeout value in the `goto()` calls
-- Check your internet connection
+**Combine multiple options:**
+```bash
+node hn-scraper.js -s javascript --delay 1500 --debug
+```
 
-**Empty results**
-- Verify your search token matches actual post titles on Hacker News
-- Try a more common keyword like "javascript" or "python"
+### Tips
 
-**Rate limiting**
-- Add delays between requests if scraping many pages
-- Consider running in headless mode for better performance
-
-## Dependencies
-
-- [Playwright](https://playwright.dev/) - Browser automation framework
+- Use `--delay` to avoid overwhelming Hacker News servers (recommended: 1000-3000ms)
+- Use `--debug` mode when developing to see what's happening
+- Multiple search tokens will match posts where all tokens appear as complete words in the exact order specified
 
 ## License
 
