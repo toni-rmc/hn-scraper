@@ -19,7 +19,7 @@ async function scrapeHackerNews() {
   const page = await context.newPage();
   const search = options.search.join(' ');
   const token_escaped= search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // Escape special regex chars
-  const token_regex = new RegExp(`[\\b\\s,|\\[\\]()!{}/\\.\\\"']${token_escaped}(?![\\+\\-])[\\b\\s,|\\[\\]()!{}/\\.\\\"']`, 'i');
+  const token_regex = new RegExp(`(\\b|[\\s,|\\[\\]()!{}/\\.\\\"'])${token_escaped}(?![\\+\\-])(\\b|[\\s,|\\[\\]()!{}/\\.\\\"'])`, 'i');
 
   try {
     console.log('Navigating to Hacker News...');

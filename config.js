@@ -1,4 +1,4 @@
-export const SEARCH_TOKEN = 'favourite';
+export const SEARCH_TOKEN = 'apple';
   
   // You can add more configuration options here
   // OUTPUT_FILE: 'hackernews-titles.json',
